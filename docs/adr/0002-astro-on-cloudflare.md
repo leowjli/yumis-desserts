@@ -1,0 +1,3 @@
+# Astro and TypeScript on Cloudflare, with React only where interactive
+
+The site is built with Astro and TypeScript and deployed to Cloudflare, with React used only for interactive parts (the Preorder button now, the custom cart later). Astro pre-renders real HTML from Sanity and Square at build time, so search engines and Instagram link previews see Pop-up details, and it can add server endpoints later (contact form, checkout) without turning the whole site into a server app. A plain Vite + React app (the project's first lockfile) was rejected because it ships an empty HTML shell, and Next.js because it is server-first and runs on Cloudflare only through an adapter. Vercel was rejected as the host because its free Hobby plan forbids commercial use.
