@@ -74,3 +74,4 @@ describe("_headers", () => {
     expect(rules.get("/*")?.get(name)).toBe(value);
   });
 });
+
