@@ -15,4 +15,4 @@ You need the Node version in `.node-version`.
 
 Cloudflare Workers Builds is connected to this repository. Cloudflare builds and deploys the site on every push to `main`. Cloudflare also builds each pull request and gives it a preview link. GitHub Actions runs `npm run build` on every pull request.
 
-No Cloudflare API token is stored in GitHub or anywhere else. To run a Wrangler command that needs your Cloudflare account, sign in through the browser with `npx wrangler login` first.
+Cloudflare keeps its own build token inside Cloudflare. No Cloudflare API token is stored in GitHub or in this repository. To run a Wrangler command that needs your Cloudflare account, sign in through the browser with `npx wrangler login` first.
