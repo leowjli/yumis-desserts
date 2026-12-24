@@ -3,6 +3,9 @@ import react from "@astrojs/react";
 
 export default defineConfig({
   integrations: [react()],
+  markdown: {
+    syntaxHighlight: false,
+  },
   security: {
     csp: {
       directives: [
