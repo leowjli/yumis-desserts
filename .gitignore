@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Local git worktrees (one per ticket)
+worktrees/
+
 # Build output
 dist/
 .astro/
