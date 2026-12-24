@@ -1,0 +1,44 @@
+name: Dependabot alerts
+
+on:
+  schedule:
+    - cron: "0 15 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/dependabot-alerts.yml]
+
+permissions:
+  issues: write
+  vulnerability-alerts: read
+
+concurrency: dependabot-alerts
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: 19
+    steps:
+      - name: Comment new alerts on the tracking issue
+        run: |
+          gh issue view "$ISSUE" --json body,comments --jq '[.body, .comments[].body] | join("\n")' \
+            | { grep -oE 'Dependabot alert #[0-9]+' || true; } | sort -u | sed 's/$/ |/' > seen.txt
+          gh api --paginate "repos/$GH_REPO/dependabot/alerts?state=open&per_page=100" \
+            --jq '.[] | "| Dependabot alert #\(.number) | \(.security_advisory.severity) | \(.dependency.package.name) | \(.security_advisory.ghsa_id), \(.security_advisory.summary) | \(.security_vulnerability.first_patched_version.identifier // "no fix yet") |"' \
+            > open.txt
+          { grep -vFf seen.txt open.txt || true; } > new.txt
+          echo "$(wc -l < open.txt) open alerts, $(wc -l < new.txt) not yet on #$ISSUE"
+          [ -s new.txt ] || exit 0
+          [ "$(gh issue view "$ISSUE" --json state --jq .state)" = OPEN ] || gh issue reopen "$ISSUE"
+          {
+            echo "New Dependabot alerts on \`main\`:"
+            echo
+            echo "| Alert | Severity | Package | Advisory | Fixed in |"
+            echo "| --- | --- | --- | --- | --- |"
+            cat new.txt
+            echo
+            echo "Details: https://github.com/$GH_REPO/security/dependabot"
+          } > comment.md
+          gh issue comment "$ISSUE" --body-file comment.md
