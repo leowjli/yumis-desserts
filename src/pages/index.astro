@@ -1,0 +1,44 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="Yumi's Desserts"
+  description="Handmade Salt bread pop-ups in Seattle."
+>
+  <main>
+    <h1>Yumi's Desserts</h1>
+    <p class="tagline">Handmade Salt bread pop-ups in Seattle</p>
+    <p class="next">Next Pop-up coming soon</p>
+  </main>
+</Base>
+
+<style>
+  main {
+    padding: 2rem;
+    text-align: center;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.5rem, 8vw, 4.5rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .tagline {
+    margin: 0.75rem 0 2.5rem;
+    font-size: 1.25rem;
+  }
+
+  .next {
+    display: inline-block;
+    margin: 0;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+</style>
