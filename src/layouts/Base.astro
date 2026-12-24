@@ -18,6 +18,11 @@ const { title, description } = Astro.props;
   </head>
   <body>
     <slot />
+    <script
+      is:inline
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "136709ba05f84e63a6da0e83aafa4259"}'></script>
   </body>
 </html>
 
