@@ -1,9 +1,15 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "yumis-desserts",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-12-23",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "triggers": {
+    // Daily rebuild at 3am Pacific in summer, 2am in winter.
+    "crons": ["0 10 * * *"]
   },
   "previews": {}
 }
