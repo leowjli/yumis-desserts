@@ -37,3 +37,9 @@ In Cloudflare, go to **Workers & Pages** > **yumis-desserts** > **Settings** > *
 
 - **Sanity publish:** put this URL only in a Sanity webhook. In the project's **API** settings at https://www.sanity.io/manage, create a webhook with the dataset `production`, the method POST, and the triggers create, update and delete. Leave drafts off and the filter empty.
 - **Daily rebuild:** put this URL only in the Worker secret `DEPLOY_HOOK_URL`. In **Settings** > **Variables and Secrets**, add a secret with that name and paste the URL as its value. The Worker in `worker/index.ts` calls it, and the schedule is in `wrangler.jsonc`.
+
+## Monitoring
+
+Browser errors go to Sentry from production and preview builds only. Local and GitHub Actions builds never report. The Sentry address is `SENTRY_DSN` in `src/monitoring.ts`. While it is `null`, no build reports.
+
+The uptime monitor looks for `id="next-pop-up"` in the home page's HTML. Keep that id when you change the Next Pop-up section, or the monitor will report the site as broken.

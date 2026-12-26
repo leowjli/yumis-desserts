@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { globSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { SENTRY_DSN } from "../src/monitoring";
 
 const pages = globSync("dist/**/*.html");
 
@@ -46,6 +47,11 @@ describe("Content Security Policy meta tag", () => {
     for (const body of inlineBodies(html, "style")) {
       expect(directives.get("style-src")).toContain(sha256(body));
     }
+  });
+
+  it.skipIf(!SENTRY_DSN).each(pages)("%s allows sending errors to Sentry", (page) => {
+    const directives = cspDirectives(readFileSync(page, "utf8"));
+    expect(directives.get("connect-src")).toContain(new URL(SENTRY_DSN!).origin);
   });
 });
 
