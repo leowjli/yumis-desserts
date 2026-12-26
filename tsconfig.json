@@ -1,6 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "exclude": ["dist", "studio"],
+  "exclude": ["dist", "studio", "worktrees"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react"
