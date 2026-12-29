@@ -24,6 +24,8 @@ Pop-ups, Flavors, Hosts, and site settings are edited at https://yumis-desserts.
 3. Start a local Studio with `npm run dev`. It edits the same live content as the hosted one.
 4. Publish your changes to the hosted Studio with `npm run deploy`. Merging to `main` does not deploy the Studio.
 
+To install, sign in, deploy, and sign out in one step, run `npm run deploy:studio` from the repository root.
+
 ## How deploys work
 
 Cloudflare Workers Builds is connected to this repository. Cloudflare builds and deploys the site on every push to `main`, when something is published in Sanity, and once a day at 10:00 UTC (3am Pacific in summer, 2am in winter). Cloudflare also builds each pull request and gives it a preview link. GitHub Actions runs `npm run build` and builds the Studio on every pull request.

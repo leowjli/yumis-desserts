@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "build": "astro check && astro build && vitest run",
     "preview": "wrangler dev",
+    "deploy:studio": "cd studio && npm ci && npx sanity login && npm run deploy; status=$?; npx sanity logout; exit $status",
     "test": "vitest run"
   },
   "dependencies": {
