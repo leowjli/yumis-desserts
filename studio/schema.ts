@@ -19,7 +19,8 @@ const contentRule =
 // The dataset is public: anyone can read every published field, and any uploaded picture.
 const picture = {
   type: "image",
-  description: "Anyone can download the original file. Remove its location data before you upload.",
+  description:
+    "Anyone can download the original file, so remove its location data before you upload. Deleting a Flavor or Host keeps its picture. To delete the picture too, click Select, open the ⋯ menu on the picture, and choose Delete.",
   options: { storeOriginalFilename: false },
 } as const;
 
