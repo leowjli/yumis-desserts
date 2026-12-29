@@ -16,7 +16,7 @@ The build reads the published content from Sanity, so it needs a network connect
 
 ## Text pages and links
 
-About, the FAQ and the policy pages are written in Sanity. `src/text-pages.ts` lists them once, and the page addresses, the footer, the Sanity query and the Studio all follow that list. Until a page is first published, the site says that it is coming soon, and the home page leaves out About.
+About, the FAQ, the policy pages and the Accessibility page are written in Sanity. `src/text-pages.ts` lists them once, and the page addresses, the footer, the Sanity query and the Studio all follow that list. Until a page is first published, the site says that it is coming soon. The Accessibility page instead states the WCAG 2.2 AA target and how to report a problem, and the home page leaves out About.
 
 The build stops if a link on any page points to a page or file on this site that does not exist. The message names the link and the page it is on. The check does not cover links to other sites, or whether the part after `#` exists.
 

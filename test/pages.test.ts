@@ -4,7 +4,9 @@ import { loadRenderers } from "astro:container";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import PolicyPage, { getStaticPaths } from "../src/pages/[policy].astro";
 import FaqPage from "../src/pages/faq.astro";
+import AccessibilityPage from "../src/pages/accessibility.astro";
 import HomePage from "../src/pages/index.astro";
+import { popUp } from "./fixtures";
 
 const container = await AstroContainer.create({
   renderers: await loadRenderers([getContainerRenderer()]),
@@ -18,6 +20,7 @@ async function renderSite(documents: Record<string, unknown> = {}) {
   const pages: Record<string, string> = {
     "/": await container.renderToString(HomePage),
     "/faq": await container.renderToString(FaqPage),
+    "/accessibility": await container.renderToString(AccessibilityPage),
   };
   for (const { params, props } of await getStaticPaths()) {
     pages[`/${params.policy}`] = await container.renderToString(PolicyPage, { params, props });
@@ -71,9 +74,65 @@ describe("text pages", () => {
   });
 });
 
+describe("every page", () => {
+  const headed = {
+    body: ["h2", "h3"].map((style) => ({
+      _type: "block",
+      style,
+      children: [{ _type: "span", text: style === "h2" ? "Heading" : "Small heading" }],
+    })),
+  };
+  const upcoming = popUp({
+    date: "2099-01-10",
+    preorderOpening: "2099-01-05T18:00:00Z",
+    preorderCutoff: "2099-01-08T07:59:00Z",
+  });
+  const published = {
+    popUps: [upcoming],
+    about: headed,
+    faq: { questions: [{ question: "Do you ship?", answer: headed.body }] },
+    terms: headed,
+    accessibility: headed,
+  };
+
+  it.each([
+    ["before anything is published", {}],
+    ["with published content", published],
+  ])("has a skip link, one of each landmark and headings in order %s", async (_, documents) => {
+    for (const html of Object.values(await renderSite(documents))) {
+      expect(html).toContain('href="#content"');
+      expect(html.match(/<main[^>]*id="content"/g)).toHaveLength(1);
+      expect(html.match(/<header[\s>]/g)).toHaveLength(1);
+      expect(html.match(/<footer[\s>]/g)).toHaveLength(1);
+      const levels = [...html.matchAll(/<h([1-6])[\s>]/g)].map((match) => Number(match[1]));
+      expect(levels.filter((level) => level === 1)).toHaveLength(1);
+      levels.forEach((level, index) => expect(level).toBeLessThanOrEqual((levels[index - 1] ?? 0) + 1));
+    }
+  });
+
+  it("starts the headings of text under an h2 one level down", async () => {
+    const pages = await renderSite(published);
+    for (const path of ["/", "/faq"]) {
+      expect(pages[path]).toMatch(/<h3>Heading<\/h3><h4>Small heading<\/h4>/);
+    }
+    expect(pages["/terms"]).toMatch(/<h2>Heading<\/h2><h3>Small heading<\/h3>/);
+  });
+});
+
+describe("the Accessibility page", () => {
+  it("states the target and how to report a problem before it is published", async () => {
+    const siteSettings = { instagramUrl: "https://www.instagram.com/yumisdesserts/", contactEmail: "hello@example.com" };
+    const { "/accessibility": page } = await renderSite({ siteSettings });
+    const main = page!.slice(page!.indexOf("<main"), page!.indexOf("</main>"));
+    expect(main).toContain("2.2 at Level AA");
+    expect(main).toContain('href="mailto:hello@example.com"');
+    expect(main).toContain(`href="${siteSettings.instagramUrl}"`);
+  });
+});
+
 describe("the footer", () => {
   const instagramUrl = "https://www.instagram.com/yumisdesserts/";
-  const pageLinks = ["/faq", "/terms", "/privacy", "/refunds"].map((path) => `href="${path}"`);
+  const pageLinks = ["/faq", "/terms", "/privacy", "/refunds", "/accessibility"].map((path) => `href="${path}"`);
 
   function footers(pages: Record<string, string>) {
     return Object.values(pages).map((html) => html.slice(html.indexOf("<footer")));

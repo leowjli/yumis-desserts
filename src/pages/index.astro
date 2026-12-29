@@ -16,9 +16,11 @@ const previewPhoto = first && { url: `${first.photoUrl}?w=1200&h=630&fit=crop&fm
 ---
 
 <Base title="Yumi's Desserts" description={description} image={previewPhoto} content={content}>
-  <main>
+  <Fragment slot="header">
     <h1>Yumi's Desserts</h1>
     <p class="tagline">Handmade Salt bread pop-ups in Seattle</p>
+  </Fragment>
+  <main id="content">
     {
       next ? (
         <section>
@@ -83,7 +85,7 @@ const previewPhoto = first && { url: `${first.photoUrl}?w=1200&h=630&fit=crop&fm
       about && (
         <section class="about">
           <h2>About</h2>
-          <RichText text={about} />
+          <RichText text={about} underHeading />
         </section>
       )
     }
@@ -95,7 +97,7 @@ const previewPhoto = first && { url: `${first.photoUrl}?w=1200&h=630&fit=crop&fm
     box-sizing: border-box;
     width: 100%;
     max-width: 48rem;
-    padding: 2rem 1.25rem;
+    padding: 0 1.25rem 2rem;
     text-align: center;
     overflow-wrap: anywhere;
   }

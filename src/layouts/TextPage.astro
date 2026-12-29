@@ -15,8 +15,7 @@ const { title, content } = Astro.props;
   description={`${title} for Yumi's Desserts, handmade Salt bread pop-ups in Seattle.`}
   content={content}
 >
-  <main>
-    <a href="/">Yumi's Desserts</a>
+  <main id="content">
     <h1>{title}</h1>
     <slot />
   </main>
@@ -27,11 +26,10 @@ const { title, content } = Astro.props;
     box-sizing: border-box;
     width: 100%;
     max-width: 42rem;
-    padding: 2rem;
-    place-self: start center;
+    padding: 0 2rem 2rem;
   }
 
-  a {
+  main :global(a) {
     color: inherit;
   }
 

@@ -12,7 +12,7 @@ const content = await fetchSiteContent();
     content.faq?.map(({ question, answer }) => (
       <section>
         <h2>{question}</h2>
-        <RichText text={answer} />
+        <RichText text={answer} underHeading />
       </section>
     )) ?? <p>Our FAQ is coming soon.</p>
   }
