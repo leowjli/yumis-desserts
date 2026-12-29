@@ -1,5 +1,19 @@
 ---
 import Base from "../layouts/Base.astro";
+import { nextPopUp } from "../pop-ups";
+import { fetchSiteContent } from "../sanity";
+
+const { popUps, instagramUrl } = await fetchSiteContent();
+const next = nextPopUp(popUps, Temporal.Now.instant());
+
+const day = next?.start.toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric" });
+const hours =
+  next &&
+  new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: next.start.timeZoneId,
+  }).formatRange(next.start.epochMilliseconds, next.end.epochMilliseconds);
 ---
 
 <Base
@@ -9,7 +23,25 @@ import Base from "../layouts/Base.astro";
   <main>
     <h1>Yumi's Desserts</h1>
     <p class="tagline">Handmade Salt bread pop-ups in Seattle</p>
-    <p class="next">Next Pop-up coming soon</p>
+    {
+      next ? (
+        <section>
+          <h2 class="next">Next Pop-up</h2>
+          <p>{day}</p>
+          <p>{hours} PT</p>
+          <p>{next.placeName}</p>
+        </section>
+      ) : (
+        <>
+          <p class="next">Next Pop-up coming soon</p>
+          {instagramUrl && (
+            <p>
+              <a href={instagramUrl}>Follow us on Instagram</a>
+            </p>
+          )}
+        </>
+      )
+    }
   </main>
 </Base>
 
@@ -38,7 +70,12 @@ import Base from "../layouts/Base.astro";
     border: 1px solid currentColor;
     border-radius: 999px;
     font-size: 0.9rem;
+    font-weight: 400;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+  }
+
+  a {
+    color: inherit;
   }
 </style>

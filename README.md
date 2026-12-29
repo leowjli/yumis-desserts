@@ -11,8 +11,28 @@ You need the Node version in `.node-version`.
 3. Check types, build into `dist/`, and run the tests with `npm run build`.
 4. Serve the built `dist/` the way Cloudflare does, security headers included, with `npm run preview`. Run `npm run build` first.
 
+The build reads the published Pop-ups and site settings from Sanity, so it needs a network connection. If a Pop-up is missing something, the build stops with a message that says what to fix.
+
+## Work on the Studio
+
+Pop-ups and site settings are edited at https://yumis-desserts.sanity.studio. Its code is in `studio/`, a separate package that the site build does not install.
+
+1. Go to `studio/` and install its dependencies with `npm install`.
+2. Sign in to Sanity through the browser with `npx sanity login`.
+3. Start a local Studio with `npm run dev`. It edits the same live content as the hosted one.
+4. Publish your changes to the hosted Studio with `npm run deploy`. Merging to `main` does not deploy the Studio.
+
 ## How deploys work
 
-Cloudflare Workers Builds is connected to this repository. Cloudflare builds and deploys the site on every push to `main`. Cloudflare also builds each pull request and gives it a preview link. GitHub Actions runs `npm run build` on every pull request.
+Cloudflare Workers Builds is connected to this repository. Cloudflare builds and deploys the site on every push to `main`, when something is published in Sanity, and once a day at 10:00 UTC (3am Pacific in summer, 2am in winter). Cloudflare also builds each pull request and gives it a preview link. GitHub Actions runs `npm run build` and builds the Studio on every pull request.
 
 Cloudflare keeps its own build token inside Cloudflare. No Cloudflare API token is stored in GitHub or in this repository. To run a Wrangler command that needs your Cloudflare account, sign in through the browser with `npx wrangler login` first.
+
+## Set up the rebuilds
+
+The Sanity and daily rebuilds each use their own Cloudflare deploy hook. A deploy hook is a URL that starts a build for anyone who has it, so never put one in this repository. If one leaks, delete it in Cloudflare, create a new one, and put it back in the same place.
+
+In Cloudflare, go to **Workers & Pages** > **yumis-desserts** > **Settings** > **Builds** > **Deploy Hooks** and create two hooks for the `main` branch, named "Sanity publish" and "Daily rebuild".
+
+- **Sanity publish:** put this URL only in a Sanity webhook. In the project's **API** settings at https://www.sanity.io/manage, create a webhook with the dataset `production`, the method POST, and the triggers create, update and delete. Leave drafts off and the filter empty.
+- **Daily rebuild:** put this URL only in the Worker secret `DEPLOY_HOOK_URL`. In **Settings** > **Variables and Secrets**, add a secret with that name and paste the URL as its value. The Worker in `worker/index.ts` calls it, and the schedule is in `wrangler.jsonc`.
