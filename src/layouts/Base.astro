@@ -15,6 +15,52 @@ const { title, description } = Astro.props;
     <meta name="description" content={description} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <title>{title}</title>
+    <script>
+      import {
+        browserApiErrorsIntegration,
+        dedupeIntegration,
+        eventFiltersIntegration,
+        functionToStringIntegration,
+        globalHandlersIntegration,
+        httpContextIntegration,
+        init,
+        linkedErrorsIntegration,
+        type ExhaustiveDataCollection,
+      } from "@sentry/browser";
+      import { SENTRY_DSN } from "../monitoring";
+
+      if (SENTRY_DSN && __SENTRY_ENVIRONMENT__) {
+        init({
+          dsn: SENTRY_DSN,
+          environment: __SENTRY_ENVIRONMENT__,
+          // Replaces the SDK defaults, which also record sessions, clicks, console output, locale and time zone.
+          defaultIntegrations: [
+            eventFiltersIntegration(),
+            functionToStringIntegration(),
+            browserApiErrorsIntegration(),
+            globalHandlersIntegration(),
+            linkedErrorsIntegration(),
+            dedupeIntegration(),
+            httpContextIntegration(),
+          ],
+          // The SDK collects any category left out, so `satisfies` fails the type check when an update adds one.
+          dataCollection: {
+            userInfo: false,
+            cookies: false,
+            httpHeaders: { request: false, response: false },
+            httpBodies: [],
+            urlQueryParams: false,
+            graphQL: { document: false, variables: false },
+            genAI: { inputs: false, outputs: false },
+            mcp: { inputs: false, outputs: false },
+            databaseQueryData: false,
+            queues: false,
+            stackFrameVariables: false,
+            frameContextLines: 0,
+          } satisfies ExhaustiveDataCollection,
+        });
+      }
+    </script>
   </head>
   <body>
     <slot />

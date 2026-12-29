@@ -23,25 +23,27 @@ const hours =
   <main>
     <h1>Yumi's Desserts</h1>
     <p class="tagline">Handmade Salt bread pop-ups in Seattle</p>
-    {
-      next ? (
-        <section>
-          <h2 class="next">Next Pop-up</h2>
-          <p>{day}</p>
-          <p>{hours} PT</p>
-          <p>{next.placeName}</p>
-        </section>
-      ) : (
-        <>
-          <p class="next">Next Pop-up coming soon</p>
-          {instagramUrl && (
-            <p>
-              <a href={instagramUrl}>Follow us on Instagram</a>
-            </p>
-          )}
-        </>
-      )
-    }
+    <section id="next-pop-up">
+      {
+        next ? (
+          <>
+            <h2 class="next">Next Pop-up</h2>
+            <p>{day}</p>
+            <p>{hours} PT</p>
+            <p>{next.placeName}</p>
+          </>
+        ) : (
+          <>
+            <p class="next">Next Pop-up coming soon</p>
+            {instagramUrl && (
+              <p>
+                <a href={instagramUrl}>Follow us on Instagram</a>
+              </p>
+            )}
+          </>
+        )
+      }
+    </section>
   </main>
 </Base>
 
