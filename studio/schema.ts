@@ -17,7 +17,11 @@ const contentRule =
     fieldError(type, field, document ?? {}) ?? true;
 
 // The dataset is public: anyone can read every published field, and any uploaded picture.
-const picture = { type: "image", options: { storeOriginalFilename: false } } as const;
+const picture = {
+  type: "image",
+  description: "Anyone can download the original file. Remove its location data before you upload.",
+  options: { storeOriginalFilename: false },
+} as const;
 
 const pacificMoment = {
   type: "datetime",
