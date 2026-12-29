@@ -11,7 +11,6 @@ export function linkCheck(): AstroIntegration {
   };
 }
 
-/** Fails when a page in the build folder links to a page or file that is not in it. */
 export async function checkLinks(folder: string): Promise<void> {
   const entries = await readdir(folder, { recursive: true, withFileTypes: true });
   const files = entries
@@ -35,31 +34,24 @@ export async function checkLinks(folder: string): Promise<void> {
 
 export interface BrokenLink {
   href: string;
-  /** The path of the page the link is on, such as "/faq". */
   page: string;
 }
 
-/**
- * Finds links to pages and files that were not built.
- *
- * @param files every built file, relative to the build folder. Letter case counts, as it does on Cloudflare.
- * @param pages the HTML of each built page, keyed by its name in `files`
- */
-export function findBrokenLinks(files: string[], pages: ReadonlyMap<string, string>): BrokenLink[] {
+/** Letter case counts, as it does on Cloudflare. */
+export function findBrokenLinks(files: string[], htmlByFile: ReadonlyMap<string, string>): BrokenLink[] {
   const served = new Set(files.flatMap(servedPaths));
-  return [...pages].flatMap(([file, html]) => {
+  return [...htmlByFile].flatMap(([file, html]) => {
     const page = pagePath(file);
     return [...new Set(linkTargets(parse(html)))]
       .filter((href) => {
-        const url = URL.parse(href, site + page);
-        return url?.origin === site && !served.has(url.pathname);
+        const url = URL.parse(href, placeholderOrigin + page);
+        return url?.origin === placeholderOrigin && !served.has(url.pathname);
       })
       .map((href) => ({ href, page }));
   });
 }
 
-/** Stands in for the site's address, so that every link resolves the way a browser would. */
-const site = "https://site.invalid";
+const placeholderOrigin = "https://site.invalid";
 
 const isPage = (file: string) => file.endsWith(".html");
 
@@ -68,11 +60,11 @@ function pagePath(file: string): string {
   return `/${file}`.replace(/(?<=\/)index\.html$|\.html$/, "");
 }
 
-/** Every path that reaches the file. Cloudflare redirects /faq.html and /faq/ to /faq. */
+/** Cloudflare redirects /faq.html and /faq/ to /faq. */
 function servedPaths(file: string): string[] {
   const bare = pagePath(file).replace(/\/$/, "");
   const paths = isPage(file) ? [`/${file}`, bare, `${bare}/`] : [`/${file}`];
-  return paths.map((path) => new URL(path, site).pathname);
+  return paths.map((path) => new URL(path, placeholderOrigin).pathname);
 }
 
 function linkTargets(node: DefaultTreeAdapterTypes.Node): string[] {

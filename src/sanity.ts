@@ -2,7 +2,6 @@ import { documentErrors } from "./content-rules";
 import { timeZone, type Flavor, type Host, type PopUp } from "./pop-ups";
 import { about, faqPage, hasText, policyPages, type RichText } from "./text-pages";
 
-/** Text is undefined until Yumi first publishes it. */
 export interface SiteContent {
   popUps: PopUp[];
   instagramUrl?: string;

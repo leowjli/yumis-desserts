@@ -14,7 +14,11 @@ export function hasText(body: RichText | null | undefined): body is RichText {
   return Boolean(body?.some(({ children }) => children?.some(({ text }) => text?.trim())));
 }
 
-/** Allows https:// and mailto: links, and paths on this site that start with a single slash. */
+const webAddress = /^https:\/\/[^\s/]\S*$/;
+const emailLink = /^mailto:[^\s@]+@[^\s@]+$/;
+// A second slash or a backslash would make the browser read the link as another site.
+const sitePath = /^\/(?![/\\])\S*$/;
+
 export function isAllowedLink(href: string): boolean {
-  return /^(https:\/\/[^\s/]\S*|mailto:[^\s@]+@[^\s@]+|\/(?![/\\])\S*)$/.test(href);
+  return [webAddress, emailLink, sitePath].some((pattern) => pattern.test(href));
 }

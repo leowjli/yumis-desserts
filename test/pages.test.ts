@@ -12,7 +12,6 @@ const container = await AstroContainer.create({
 
 afterEach(() => vi.unstubAllGlobals());
 
-/** Renders every page from the documents Sanity would answer with. */
 async function renderSite(documents: Record<string, unknown> = {}) {
   const result = { popUps: [], siteSettings: null, ...documents };
   vi.stubGlobal("fetch", async () => Response.json({ result }));
