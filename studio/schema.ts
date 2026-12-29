@@ -1,4 +1,5 @@
-import { defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType, type CustomValidator } from "sanity";
+import { fieldError, type DocumentType } from "../src/content-rules";
 
 // Every quarter hour from 6:00 AM to 11:45 PM.
 const times = Array.from({ length: 72 }, (_, i) => {
@@ -10,6 +11,25 @@ const times = Array.from({ length: 72 }, (_, i) => {
   };
 });
 
+const contentRule =
+  (type: DocumentType, field: string): CustomValidator<unknown> =>
+  (_value, { document }) =>
+    fieldError(type, field, document ?? {}) ?? true;
+
+// The dataset is public: anyone can read every published field, and any uploaded picture.
+const picture = { type: "image", options: { storeOriginalFilename: false } } as const;
+
+const pacificMoment = {
+  type: "datetime",
+  options: {
+    dateFormat: "ddd, MMM D, YYYY",
+    timeFormat: "h:mm A",
+    timeStep: 15,
+    displayTimeZone: "America/Los_Angeles",
+    allowTimeZoneSwitch: false,
+  },
+} as const;
+
 export const popUp = defineType({
   name: "popUp",
   title: "Pop-up",
@@ -20,37 +40,144 @@ export const popUp = defineType({
       title: "Date",
       type: "date",
       options: { dateFormat: "ddd, MMM D, YYYY" },
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.custom(contentRule("popUp", "date")),
     }),
     defineField({
       name: "startTime",
       title: "Start time (Pacific)",
       type: "string",
       options: { list: times },
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.custom(contentRule("popUp", "startTime")),
     }),
     defineField({
       name: "endTime",
       title: "End time (Pacific)",
       type: "string",
       options: { list: times },
-      validation: (rule) =>
-        rule.required().custom((endTime, { document }) => {
-          const startTime = document?.startTime as string | undefined;
-          return !endTime || !startTime || endTime > startTime || "The end time must be after the start time.";
-        }),
+      validation: (rule) => rule.custom(contentRule("popUp", "endTime")),
     }),
     defineField({
       name: "placeName",
       title: "Place name",
       type: "string",
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.custom(contentRule("popUp", "placeName")),
+    }),
+    defineField({
+      name: "placeAddress",
+      title: "Place address",
+      type: "string",
+      validation: (rule) => rule.custom(contentRule("popUp", "placeAddress")),
+    }),
+    defineField({
+      name: "mapUrl",
+      title: "Map link",
+      description: "In Google Maps or Apple Maps, share the place and paste the link here.",
+      type: "url",
+      validation: (rule) => rule.custom(contentRule("popUp", "mapUrl")),
+    }),
+    defineField({
+      name: "host",
+      title: "Host",
+      description: "Only for a Collab.",
+      type: "reference",
+      to: [{ type: "host" }],
+      validation: (rule) => rule.custom(contentRule("popUp", "host")),
+    }),
+    defineField({
+      name: "announcementUrl",
+      title: "Announcement link",
+      description: "The Instagram post that announces this Pop-up.",
+      type: "url",
+      validation: (rule) => rule.custom(contentRule("popUp", "announcementUrl")),
+    }),
+    defineField({
+      ...pacificMoment,
+      name: "preorderOpening",
+      title: "Preorder opening (Pacific)",
+      validation: (rule) => rule.custom(contentRule("popUp", "preorderOpening")),
+    }),
+    defineField({
+      ...pacificMoment,
+      name: "preorderCutoff",
+      title: "Preorder cutoff (Pacific)",
+      validation: (rule) => rule.custom(contentRule("popUp", "preorderCutoff")),
+    }),
+    defineField({
+      name: "description",
+      title: "Description",
+      type: "text",
+      rows: 4,
+      validation: (rule) => rule.custom(contentRule("popUp", "description")),
+    }),
+    defineField({
+      name: "menu",
+      title: "Menu",
+      description: "Drag to reorder.",
+      type: "array",
+      of: [defineArrayMember({ type: "reference", to: [{ type: "flavor" }] })],
+      validation: (rule) => rule.unique().custom(contentRule("popUp", "menu")),
     }),
   ],
   orderings: [
     { name: "newest", title: "Newest first", by: [{ field: "date", direction: "desc" }] },
   ],
   preview: { select: { title: "placeName", subtitle: "date" } },
+});
+
+export const flavor = defineType({
+  name: "flavor",
+  title: "Flavor",
+  type: "document",
+  fields: [
+    defineField({
+      name: "name",
+      title: "Name",
+      type: "string",
+      validation: (rule) => rule.custom(contentRule("flavor", "name")),
+    }),
+    defineField({
+      ...picture,
+      name: "photo",
+      title: "Photo",
+      validation: (rule) => rule.custom(contentRule("flavor", "photo")),
+    }),
+    defineField({
+      name: "description",
+      title: "Description",
+      type: "text",
+      rows: 3,
+      validation: (rule) => rule.custom(contentRule("flavor", "description")),
+    }),
+  ],
+  preview: { select: { title: "name", media: "photo" } },
+});
+
+export const host = defineType({
+  name: "host",
+  title: "Host",
+  type: "document",
+  fields: [
+    defineField({
+      name: "name",
+      title: "Name",
+      type: "string",
+      validation: (rule) => rule.custom(contentRule("host", "name")),
+    }),
+    defineField({
+      name: "url",
+      title: "Link",
+      description: "The Host's Instagram page.",
+      type: "url",
+      validation: (rule) => rule.custom(contentRule("host", "url")),
+    }),
+    defineField({
+      ...picture,
+      name: "logo",
+      title: "Logo (optional)",
+      validation: (rule) => rule.custom(contentRule("host", "logo")),
+    }),
+  ],
+  preview: { select: { title: "name", media: "logo" } },
 });
 
 export const siteSettings = defineType({
@@ -62,7 +189,7 @@ export const siteSettings = defineType({
       name: "instagramUrl",
       title: "Instagram link",
       type: "url",
-      validation: (rule) => rule.required().uri({ scheme: ["https"] }),
+      validation: (rule) => rule.custom(contentRule("siteSettings", "instagramUrl")),
     }),
   ],
   preview: { prepare: () => ({ title: "Site settings" }) },
