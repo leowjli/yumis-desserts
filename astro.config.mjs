@@ -1,8 +1,9 @@
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
+import { linkCheck } from "./src/link-check.ts";
 
 export default defineConfig({
-  integrations: [react()],
+  integrations: [react(), linkCheck()],
   build: {
     // Cloudflare serves faq.html at /faq, but redirects /faq to /faq/ for faq/index.html.
     format: "file",
