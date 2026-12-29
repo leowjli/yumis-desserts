@@ -147,6 +147,14 @@ export const flavor = defineType({
       validation: (rule) => rule.custom(contentRule("flavor", "photo")),
     }),
     defineField({
+      name: "photoAlt",
+      title: "Photo alt text",
+      description:
+        "Read aloud to people who can't see the photo. Say what the photo shows, for example: A golden salt bread torn open to show corn and melted cheese.",
+      type: "string",
+      validation: (rule) => rule.custom(contentRule("flavor", "photoAlt")),
+    }),
+    defineField({
       name: "description",
       title: "Description",
       type: "text",

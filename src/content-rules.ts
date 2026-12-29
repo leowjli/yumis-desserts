@@ -83,6 +83,7 @@ export const contentRules = {
   flavor: {
     name: { label: "Name" },
     photo: { label: "Photo" },
+    photoAlt: { label: "Photo alt text" },
     description: { label: "Description" },
   },
   host: {

@@ -12,7 +12,7 @@ const query = `{
     date, startTime, endTime, placeName, placeAddress, mapUrl, announcementUrl,
     preorderOpening, preorderCutoff, description,
     "host": host->{ name, url, "logo": logo.asset->{ url } },
-    "menu": menu[]->{ name, description, "photo": photo.asset->{ url } }
+    "menu": menu[]->{ name, description, photoAlt, "photo": photo.asset->{ url } }
   },
   "siteSettings": *[_id == "siteSettings"][0]{ instagramUrl }
 }`;
@@ -44,6 +44,7 @@ interface FlavorDocument {
   name: string;
   description: string;
   photo: Image;
+  photoAlt: string;
 }
 
 interface HostDocument {
@@ -120,8 +121,8 @@ function parseHost({ name, url, logo }: HostDocument): Host {
   return { name, url, logoUrl: logo?.url };
 }
 
-function parseFlavor({ name, description, photo }: FlavorDocument): Flavor {
-  return { name, description, photoUrl: photo.url };
+function parseFlavor({ name, description, photo, photoAlt }: FlavorDocument): Flavor {
+  return { name, description, photoUrl: photo.url, photoAlt };
 }
 
 function clock(date: string, time: string): Temporal.ZonedDateTime {

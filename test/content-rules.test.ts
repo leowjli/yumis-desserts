@@ -92,6 +92,7 @@ describe("a Flavor and a Host", () => {
     expect(documentErrors("flavor", {})).toEqual([
       "Name is missing.",
       "Photo is missing.",
+      "Photo alt text is missing.",
       "Description is missing.",
     ]);
     expect(documentErrors("host", host({ logo: null }))).toEqual([]);

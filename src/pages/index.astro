@@ -9,7 +9,8 @@ const next = nextPopUp(popUps, Temporal.Now.instant());
 const description = next
   ? `Next Pop-up: ${day(next)}, ${hours(next)} at ${next.placeName}.`
   : "Handmade Salt bread pop-ups in Seattle.";
-const previewPhoto = next && `${next.menu[0]!.photoUrl}?w=1200&h=630&fit=crop&fm=jpg`;
+const first = next?.menu[0];
+const previewPhoto = first && { url: `${first.photoUrl}?w=1200&h=630&fit=crop&fm=jpg`, alt: first.photoAlt };
 ---
 
 <Base title="Yumi's Desserts" description={description} image={previewPhoto}>
@@ -27,12 +28,12 @@ const previewPhoto = next && `${next.menu[0]!.photoUrl}?w=1200&h=630&fit=crop&fm
             <br />
             {next.placeAddress}
             <br />
-            <a href={next.mapUrl}>View map</a>
+            <a href={next.mapUrl}>Map of {next.placeName}</a>
           </p>
           {next.host && (
             <p class="host">
               {next.host.logoUrl && (
-                <img src={`${next.host.logoUrl}?h=128&fit=max&auto=format`} alt="" height="64" />
+                <img src={`${next.host.logoUrl}?h=128&fit=max&auto=format`} alt={next.host.name} height="64" />
               )}
               <span>
                 With <a href={next.host.url}>{next.host.name}</a>
@@ -53,7 +54,12 @@ const previewPhoto = next && `${next.menu[0]!.photoUrl}?w=1200&h=630&fit=crop&fm
           <ul class="menu">
             {next.menu.map((flavor) => (
               <li>
-                <img src={`${flavor.photoUrl}?w=640&h=640&fit=crop&auto=format`} alt="" width="640" height="640" />
+                <img
+                  src={`${flavor.photoUrl}?w=640&h=640&fit=crop&auto=format`}
+                  alt={flavor.photoAlt}
+                  width="640"
+                  height="640"
+                />
                 <h4>{flavor.name}</h4>
                 <p>{flavor.description}</p>
               </li>
@@ -81,7 +87,7 @@ const previewPhoto = next && `${next.menu[0]!.photoUrl}?w=1200&h=630&fit=crop&fm
     max-width: 48rem;
     padding: 2rem 1.25rem;
     text-align: center;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
   }
 
   h1 {

@@ -2,6 +2,7 @@ export interface Flavor {
   name: string;
   description: string;
   photoUrl: string;
+  photoAlt: string;
 }
 
 export interface Host {

@@ -6,6 +6,7 @@ export function flavor(change: Change = {}) {
   return {
     name: "Original",
     photo: { url: "https://cdn.sanity.io/images/1r66ed8s/production/original-1200x900.jpg" },
+    photoAlt: "A golden salt bread with flaky salt on top.",
     description: "Butter and salt.",
     ...change,
   };
