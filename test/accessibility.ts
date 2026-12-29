@@ -66,7 +66,6 @@ const states = [
       terms: { body: richText("The terms.") },
       privacyPolicy: { body: richText("The privacy policy.") },
       refundPolicy: { body: richText("The refund policy.") },
-      accessibility: { body: richText("The accessibility statement.") },
     },
     homeContains: "Ballard",
   },

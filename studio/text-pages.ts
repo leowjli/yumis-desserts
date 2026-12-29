@@ -1,6 +1,6 @@
 import { defineArrayMember, defineField, defineType, type CustomValidator } from "sanity";
 import { fieldError, type DocumentType } from "../src/content-rules";
-import { about, accessibilityPage, faqPage, policyPages } from "../src/text-pages";
+import { about, faqPage, policyPages } from "../src/text-pages";
 import { contentRule } from "./schema";
 
 /** Like contentRule, for a field of an object inside a document. */
@@ -52,7 +52,7 @@ export const richText = defineType({
   ],
 });
 
-function textDocument({ id, title }: { id: string; title: string }, description?: string) {
+function textDocument({ id, title }: { id: string; title: string }) {
   return defineType({
     name: id,
     title,
@@ -61,7 +61,6 @@ function textDocument({ id, title }: { id: string; title: string }, description?
       defineField({
         name: "body",
         title: "Text",
-        description,
         type: richText.name,
         validation: (rule) => rule.custom(contentRule("textPage", "body")),
       }),
@@ -108,9 +107,4 @@ const faq = defineType({
   preview: { prepare: () => ({ title: faqPage.title }) },
 });
 
-export const textDocuments = [
-  textDocument(about),
-  faq,
-  ...policyPages.map((page) => textDocument(page)),
-  textDocument(accessibilityPage, "Say that the site aims to meet WCAG 2.2 Level AA, and how to report a problem."),
-];
+export const textDocuments = [textDocument(about), faq, ...policyPages.map(textDocument)];

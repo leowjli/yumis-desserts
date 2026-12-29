@@ -37,13 +37,10 @@ function textLink(value: string): string | undefined {
   }
 }
 
-function textProblem(text: unknown): string | undefined {
-  const blocks = text as { style?: string; children?: { text?: string }[] }[];
-  // Blocks that are all empty are still blocks, so look for words.
-  if (!blocks.some(({ children }) => children?.some(({ text }) => text?.trim()))) return "is missing";
-  // Screen reader users move by heading level, so a level must not be skipped.
-  const firstHeading = blocks.find(({ style }) => style === "h2" || style === "h3");
-  if (firstHeading?.style === "h3") return "has a Small heading before its first Heading";
+/** Rich text whose blocks are all empty still has blocks, so look for words. */
+function hasWords(text: unknown): boolean {
+  const blocks = text as { children?: { text?: string }[] }[];
+  return blocks.some(({ children }) => children?.some(({ text }) => text?.trim()));
 }
 
 const pacificParts = new Intl.DateTimeFormat("en-CA", {
@@ -120,16 +117,26 @@ export const contentRules = {
     // Optional so that Site settings published before this field existed still builds. The Studio requires it.
     contactEmail: { label: "Contact email", optional: true, check: emailAddress },
   },
-  // About and each text page.
+  // About and each policy page.
   textPage: {
-    body: { label: "Text", check: (_, { body }) => textProblem(body) },
+    body: {
+      label: "Text",
+      check: (_, { body }) => {
+        if (!hasWords(body)) return "is missing";
+      },
+    },
   },
   faq: {
     questions: { label: "Questions" },
   },
   faqEntry: {
     question: { label: "Question" },
-    answer: { label: "Answer", check: (_, { answer }) => textProblem(answer) },
+    answer: {
+      label: "Answer",
+      check: (_, { answer }) => {
+        if (!hasWords(answer)) return "is missing";
+      },
+    },
   },
   // A link inside rich text.
   link: {
