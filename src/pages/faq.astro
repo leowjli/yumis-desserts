@@ -1,0 +1,27 @@
+---
+import RichText from "../components/RichText.astro";
+import TextPage from "../layouts/TextPage.astro";
+import { fetchSiteContent } from "../sanity";
+import { faqPage } from "../text-pages";
+
+const content = await fetchSiteContent();
+---
+
+<TextPage title={faqPage.title} content={content}>
+  {
+    content.faq?.map(({ question, answer }) => (
+      <section>
+        <h2>{question}</h2>
+        <RichText text={answer} underHeading />
+      </section>
+    )) ?? <p>Our FAQ is coming soon.</p>
+  }
+</TextPage>
+
+<style>
+  h2 {
+    margin: 2rem 0 0.5rem;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+</style>

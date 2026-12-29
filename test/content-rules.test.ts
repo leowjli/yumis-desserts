@@ -86,6 +86,50 @@ describe("links", () => {
   });
 });
 
+describe("headings in rich text", () => {
+  const block = (style: string) => ({ style, children: [{ text: "Salt bread" }] });
+  const errorFor = (...styles: string[]) => documentErrors("textPage", { body: styles.map(block) });
+
+  it("may use a Small heading after a Heading, or a Heading alone", () => {
+    expect(errorFor("h2", "normal", "h3")).toEqual([]);
+    expect(errorFor("normal", "h2")).toEqual([]);
+  });
+
+  it("may not start with a Small heading", () => {
+    expect(errorFor("normal", "h3", "h2")).toEqual(["Text has a Small heading before its first Heading."]);
+    expect(documentErrors("faqEntry", { question: "Why?", answer: [block("h3")] })).toEqual([
+      "Answer has a Small heading before its first Heading.",
+    ]);
+  });
+});
+
+describe("a link typed into rich text", () => {
+  it.each([
+    "https://www.instagram.com/yumisdesserts/",
+    "mailto:hello@example.com",
+    "mailto:hello@example.com?subject=Collab",
+    "/refunds",
+    "/",
+  ])("may be %s", (href) => {
+    expect(documentErrors("link", { href })).toEqual([]);
+  });
+
+  it.each([
+    "refunds",
+    "http://example.com",
+    "https://",
+    "https://example.com/two words",
+    "//example.com",
+    "/\\example.com",
+    "javascript:alert(1)",
+    " javascript:alert(1)",
+    "mailto:",
+    "mailto:hello",
+  ])("may not be %j", (href) => {
+    expect(documentErrors("link", { href })).toEqual(["Link must start with https://, mailto: or /, and have no spaces."]);
+  });
+});
+
 describe("a Flavor and a Host", () => {
   it("need everything except the Host's logo", () => {
     expect(documentErrors("flavor", flavor())).toEqual([]);

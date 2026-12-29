@@ -1,9 +1,15 @@
 import { documentErrors } from "./content-rules";
 import { timeZone, type Flavor, type Host, type PopUp } from "./pop-ups";
+import { about, accessibilityPage, faqPage, policyPages, type RichText } from "./text-pages";
 
 export interface SiteContent {
   popUps: PopUp[];
   instagramUrl?: string;
+  contactEmail?: string;
+  about?: RichText;
+  faq?: { question: string; answer: RichText }[];
+  accessibility?: RichText;
+  policies: { title: string; path: string; body?: RichText }[];
 }
 
 // Field names match the Studio's, so that the same content rules read both.
@@ -14,7 +20,9 @@ const query = `{
     "host": host->{ name, url, "logo": logo.asset->{ url } },
     "menu": menu[]->{ name, description, photoAlt, "photo": photo.asset->{ url } }
   },
-  "siteSettings": *[_id == "siteSettings"][0]{ instagramUrl }
+  "siteSettings": *[_id == "siteSettings"][0]{ instagramUrl, contactEmail },
+  "${faqPage.id}": *[_id == "${faqPage.id}"][0]{ questions[]{ question, answer } },
+  ${[about, ...policyPages, accessibilityPage].map(({ id }) => `"${id}": *[_id == "${id}"][0]{ body }`).join(",\n  ")}
 }`;
 
 export async function fetchSiteContent(): Promise<SiteContent> {
@@ -68,19 +76,54 @@ interface PopUpDocument {
   menu: (FlavorDocument | null)[];
 }
 
+type UncheckedText = { body?: RichText | null } | null;
+type UncheckedFaq = { questions?: { question?: string | null; answer?: RichText | null }[] | null } | null;
+
 export function parseSiteContent(result: unknown): SiteContent {
-  const { popUps, siteSettings } = result as {
+  const { popUps, siteSettings, faq, ...texts } = result as {
     popUps: Unchecked<PopUpDocument>[];
-    siteSettings: { instagramUrl?: string | null } | null;
-  };
-  const settingsErrors = siteSettings ? documentErrors("siteSettings", siteSettings) : [];
-  if (settingsErrors.length) {
-    throw new Error(`${settingsErrors.join(" ")} Open Site settings in Sanity, fix that, then publish.`);
-  }
+    siteSettings: { instagramUrl?: string | null; contactEmail?: string | null } | null;
+    faq?: UncheckedFaq;
+  } & { [id in (typeof about | typeof accessibilityPage | (typeof policyPages)[number])["id"]]?: UncheckedText };
+  if (siteSettings) failOn("Site settings", documentErrors("siteSettings", siteSettings));
   return {
     popUps: popUps.map(parsePopUp),
     instagramUrl: siteSettings?.instagramUrl ?? undefined,
+    contactEmail: siteSettings?.contactEmail ?? undefined,
+    about: parseText(about.title, texts.about),
+    faq: parseFaq(faq),
+    accessibility: parseText(accessibilityPage.title, texts.accessibility),
+    policies: policyPages.map(({ id, title, path }) => ({ title, path, body: parseText(title, texts[id]) })),
   };
+}
+
+function failOn(page: string, errors: string[]): void {
+  if (errors.length) throw new Error(`${errors.join(" ")} Open ${page} in Sanity, fix that, then publish.`);
+}
+
+function linkErrors(text: RichText | null | undefined): string[] {
+  const marks = (text ?? []).flatMap(({ markDefs }) => markDefs ?? []);
+  return marks.filter(({ _type }) => _type === "link").flatMap((link) => documentErrors("link", link));
+}
+
+function parseText(title: string, document: UncheckedText | undefined): RichText | undefined {
+  if (!document) return undefined;
+  failOn(title, [...documentErrors("textPage", document), ...linkErrors(document.body)]);
+  return document.body as RichText;
+}
+
+function parseFaq(document: UncheckedFaq | undefined): SiteContent["faq"] {
+  if (!document) return undefined;
+  const entries = document.questions ?? [];
+  failOn(faqPage.title, [
+    ...documentErrors("faq", document),
+    ...entries.flatMap((entry, index) =>
+      [...documentErrors("faqEntry", entry), ...linkErrors(entry.answer)].map(
+        (error) => `Question ${index + 1}: ${error}`,
+      ),
+    ),
+  ]);
+  return entries as SiteContent["faq"];
 }
 
 function popUpErrors(document: Unchecked<PopUpDocument>): string[] {

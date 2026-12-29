@@ -1,0 +1,46 @@
+---
+import type { SiteContent } from "../sanity";
+import { accessibilityPage, faqPage, policyPages } from "../text-pages";
+
+type Props = Pick<SiteContent, "instagramUrl" | "contactEmail">;
+
+const { instagramUrl, contactEmail } = Astro.props;
+---
+
+<footer>
+  {
+    contactEmail && (
+      <p>
+        Want to host a Pop-up? Email <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+      </p>
+    )
+  }
+  <nav aria-label="Footer">
+    {instagramUrl && <a href={instagramUrl}>Instagram</a>}
+    {[faqPage, ...policyPages, accessibilityPage].map(({ title, path }) => <a href={path}>{title}</a>)}
+  </nav>
+</footer>
+
+<style>
+  footer {
+    padding: 2rem;
+    font-size: 0.95rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 0 0 1rem;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.5rem;
+  }
+
+  a {
+    color: inherit;
+  }
+</style>

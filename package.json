@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",
+    "@portabletext/react": "^8.0.3",
     "astro": "^7.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -19,6 +20,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
+    "parse5": "^8.1.1",
     "playwright": "^1.66.1",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",

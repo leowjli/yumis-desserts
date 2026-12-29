@@ -5,6 +5,29 @@ import { chromium } from "playwright";
 
 const siteSettings = { instagramUrl: "https://www.instagram.com/yumisdesserts/" };
 
+/** Rich text with each kind of block the Studio allows. */
+function richText(words: string) {
+  const block = (text: string, extra: object = {}) => ({
+    _type: "block",
+    style: "normal",
+    markDefs: [],
+    children: [{ _type: "span", text, marks: [] }],
+    ...extra,
+  });
+  return [
+    block("Heading", { style: "h2" }),
+    block("Small heading", { style: "h3" }),
+    block(words),
+    block("A bulleted point", { listItem: "bullet", level: 1 }),
+    block("A numbered point", { listItem: "number", level: 1 }),
+    // A long address with no spaces, to catch sideways scrolling.
+    block("https://www.instagram.com/yumisdesserts/a-very-long-address-with-no-spaces", {
+      markDefs: [{ _type: "link", _key: "link", href: "/refunds" }],
+      children: [{ _type: "span", text: "https://www.instagram.com/yumisdesserts/a-very-long-address", marks: ["link"] }],
+    }),
+  ];
+}
+
 const states = [
   { name: "coming soon", result: { popUps: [], siteSettings }, homeContains: "Next Pop-up coming soon" },
   {
@@ -37,7 +60,13 @@ const states = [
           ],
         },
       ],
-      siteSettings,
+      siteSettings: { ...siteSettings, contactEmail: "hello@example.com" },
+      about: { body: richText("About the bakery.") },
+      faq: { questions: [{ question: "How do I pick up a Preorder?", answer: richText("At the Pop-up.") }] },
+      terms: { body: richText("The terms.") },
+      privacyPolicy: { body: richText("The privacy policy.") },
+      refundPolicy: { body: richText("The refund policy.") },
+      accessibility: { body: richText("The accessibility statement.") },
     },
     homeContains: "Ballard",
   },

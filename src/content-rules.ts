@@ -22,6 +22,30 @@ function instagramLink(value: string): string | undefined {
   if (!instagramHosts.includes(new URL(value).hostname)) return "must be a link on instagram.com";
 }
 
+function emailAddress(value: string): string | undefined {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return "must be an email address like name@example.com";
+}
+
+const webAddress = /^https:\/\/[^\s/]\S*$/;
+const emailLink = /^mailto:[^\s@]+@[^\s@]+$/;
+// A second slash or a backslash would make the browser read the link as another site.
+const sitePath = /^\/(?![/\\])\S*$/;
+
+function textLink(value: string): string | undefined {
+  if (![webAddress, emailLink, sitePath].some((pattern) => pattern.test(value))) {
+    return "must start with https://, mailto: or /, and have no spaces";
+  }
+}
+
+function textProblem(text: unknown): string | undefined {
+  const blocks = text as { style?: string; children?: { text?: string }[] }[];
+  // Blocks that are all empty are still blocks, so look for words.
+  if (!blocks.some(({ children }) => children?.some(({ text }) => text?.trim()))) return "is missing";
+  // Screen reader users move by heading level, so a level must not be skipped.
+  const firstHeading = blocks.find(({ style }) => style === "h2" || style === "h3");
+  if (firstHeading?.style === "h3") return "has a Small heading before its first Heading";
+}
+
 const pacificParts = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Los_Angeles",
   year: "numeric",
@@ -93,6 +117,23 @@ export const contentRules = {
   },
   siteSettings: {
     instagramUrl: { label: "Instagram link", check: instagramLink },
+    // Optional so that Site settings published before this field existed still builds. The Studio requires it.
+    contactEmail: { label: "Contact email", optional: true, check: emailAddress },
+  },
+  // About and each text page.
+  textPage: {
+    body: { label: "Text", check: (_, { body }) => textProblem(body) },
+  },
+  faq: {
+    questions: { label: "Questions" },
+  },
+  faqEntry: {
+    question: { label: "Question" },
+    answer: { label: "Answer", check: (_, { answer }) => textProblem(answer) },
+  },
+  // A link inside rich text.
+  link: {
+    href: { label: "Link", check: textLink },
   },
 } satisfies Record<string, Record<string, FieldRule>>;
 

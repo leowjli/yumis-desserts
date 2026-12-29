@@ -1,9 +1,11 @@
 ---
+import RichText from "../components/RichText.astro";
 import Base from "../layouts/Base.astro";
 import { day, hours, moment, nextPopUp } from "../pop-ups";
 import { fetchSiteContent } from "../sanity";
 
-const { popUps, instagramUrl } = await fetchSiteContent();
+const content = await fetchSiteContent();
+const { popUps, instagramUrl, about } = content;
 const next = nextPopUp(popUps, Temporal.Now.instant());
 
 const description = next
@@ -13,10 +15,12 @@ const first = next?.menu[0];
 const previewPhoto = first && { url: `${first.photoUrl}?w=1200&h=630&fit=crop&fm=jpg`, alt: first.photoAlt };
 ---
 
-<Base title="Yumi's Desserts" description={description} image={previewPhoto}>
-  <main>
+<Base title="Yumi's Desserts" description={description} image={previewPhoto} content={content}>
+  <Fragment slot="header">
     <h1>Yumi's Desserts</h1>
     <p class="tagline">Handmade Salt bread pop-ups in Seattle</p>
+  </Fragment>
+  <main id="content">
     {
       next ? (
         <section>
@@ -77,6 +81,14 @@ const previewPhoto = first && { url: `${first.photoUrl}?w=1200&h=630&fit=crop&fm
         </>
       )
     }
+    {
+      about && (
+        <section class="about">
+          <h2>About</h2>
+          <RichText text={about} underHeading />
+        </section>
+      )
+    }
   </main>
 </Base>
 
@@ -85,7 +97,7 @@ const previewPhoto = first && { url: `${first.photoUrl}?w=1200&h=630&fit=crop&fm
     box-sizing: border-box;
     width: 100%;
     max-width: 48rem;
-    padding: 2rem 1.25rem;
+    padding: 0 1.25rem 2rem;
     text-align: center;
     overflow-wrap: anywhere;
   }
@@ -191,6 +203,15 @@ const previewPhoto = first && { url: `${first.photoUrl}?w=1200&h=630&fit=crop&fm
   h4 {
     margin: 0.75rem 0 0.25rem;
     font-size: 1.25rem;
+    font-weight: 400;
+  }
+
+  .about {
+    margin-top: 4rem;
+  }
+
+  .about h2 {
+    font-size: 2rem;
     font-weight: 400;
   }
 </style>

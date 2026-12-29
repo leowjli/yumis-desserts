@@ -1,0 +1,42 @@
+---
+import type { SiteContent } from "../sanity";
+import Base from "./Base.astro";
+
+interface Props {
+  title: string;
+  content: SiteContent;
+}
+
+const { title, content } = Astro.props;
+---
+
+<Base
+  title={`${title} | Yumi's Desserts`}
+  description={`${title} for Yumi's Desserts, handmade Salt bread pop-ups in Seattle.`}
+  content={content}
+>
+  <main id="content">
+    <h1>{title}</h1>
+    <slot />
+  </main>
+</Base>
+
+<style>
+  main {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 42rem;
+    padding: 0 2rem 2rem;
+  }
+
+  main :global(a) {
+    color: inherit;
+  }
+
+  h1 {
+    margin: 2rem 0;
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+</style>
