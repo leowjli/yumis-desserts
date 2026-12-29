@@ -12,16 +12,20 @@ You need the Node version in `.node-version`.
 4. Serve the built `dist/` the way Cloudflare does, security headers included, with `npm run preview`. Run `npm run build` first.
 5. Check every page against the WCAG 2.2 A and AA rules with `npm run accessibility`. It builds the site from sample content instead of Sanity, then loads each page in a headless Chromium at 1280 and 320 pixels wide. Any failure names the page, the rule and the element. The first time, install the browser with `npx playwright install --only-shell chromium`.
 
-The build reads the published Pop-ups and site settings from Sanity, so it needs a network connection. If a Pop-up is missing something, the build stops with a message that says what to fix.
+The build reads the published Pop-ups, Flavors, Hosts, and site settings from Sanity, so it needs a network connection. If something is missing or wrong, the build stops with a message that says what to fix.
 
 ## Work on the Studio
 
-Pop-ups and site settings are edited at https://yumis-desserts.sanity.studio. Its code is in `studio/`, a separate package that the site build does not install.
+Pop-ups, Flavors, Hosts, and site settings are edited at https://yumis-desserts.sanity.studio. Its code is in `studio/`, a separate package that the site build does not install.
+
+`src/content-rules.ts` lists the required fields, the time order, and the allowed links. The Studio checks these rules before it publishes, and the build checks them again. When you change them, also deploy the Studio.
 
 1. Go to `studio/` and install its dependencies with `npm install`.
 2. Sign in to Sanity through the browser with `npx sanity login`.
 3. Start a local Studio with `npm run dev`. It edits the same live content as the hosted one.
 4. Publish your changes to the hosted Studio with `npm run deploy`. Merging to `main` does not deploy the Studio.
+
+To install, sign in, deploy, and sign out in one step, run `npm run deploy:studio` from the repository root.
 
 ## How deploys work
 

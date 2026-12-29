@@ -1,25 +1,19 @@
 ---
 import Base from "../layouts/Base.astro";
-import { nextPopUp } from "../pop-ups";
+import { day, hours, moment, nextPopUp } from "../pop-ups";
 import { fetchSiteContent } from "../sanity";
 
 const { popUps, instagramUrl } = await fetchSiteContent();
 const next = nextPopUp(popUps, Temporal.Now.instant());
 
-const day = next?.start.toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric" });
-const hours =
-  next &&
-  new Intl.DateTimeFormat("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: next.start.timeZoneId,
-  }).formatRange(next.start.epochMilliseconds, next.end.epochMilliseconds);
+const description = next
+  ? `Next Pop-up: ${day(next)}, ${hours(next)} at ${next.placeName}.`
+  : "Handmade Salt bread pop-ups in Seattle.";
+const first = next?.menu[0];
+const previewPhoto = first && { url: `${first.photoUrl}?w=1200&h=630&fit=crop&fm=jpg`, alt: first.photoAlt };
 ---
 
-<Base
-  title="Yumi's Desserts"
-  description="Handmade Salt bread pop-ups in Seattle."
->
+<Base title="Yumi's Desserts" description={description} image={previewPhoto}>
   <main>
     <h1>Yumi's Desserts</h1>
     <p class="tagline">Handmade Salt bread pop-ups in Seattle</p>
@@ -27,9 +21,50 @@ const hours =
       next ? (
         <section>
           <h2 class="next">Next Pop-up</h2>
-          <p>{day}</p>
-          <p>{hours} PT</p>
-          <p>{next.placeName}</p>
+          <p class="day">{day(next)}</p>
+          <p>{hours(next)}</p>
+          <p>
+            {next.placeName}
+            <br />
+            {next.placeAddress}
+            <br />
+            <a href={next.mapUrl}>Map of {next.placeName}</a>
+          </p>
+          {next.host && (
+            <p class="host">
+              {next.host.logoUrl && (
+                <img src={`${next.host.logoUrl}?h=128&fit=max&auto=format`} alt={next.host.name} height="64" />
+              )}
+              <span>
+                With <a href={next.host.url}>{next.host.name}</a>
+              </span>
+            </p>
+          )}
+          <p class="description">{next.description}</p>
+          <dl>
+            <dt>Preorders open</dt>
+            <dd>{moment(next.preorderOpening)}</dd>
+            <dt>Preorders close</dt>
+            <dd>{moment(next.preorderCutoff)}</dd>
+          </dl>
+          <p>
+            <a href={next.announcementUrl}>See the announcement on Instagram</a>
+          </p>
+          <h3>Menu</h3>
+          <ul class="menu">
+            {next.menu.map((flavor) => (
+              <li>
+                <img
+                  src={`${flavor.photoUrl}?w=640&h=640&fit=crop&auto=format`}
+                  alt={flavor.photoAlt}
+                  width="640"
+                  height="640"
+                />
+                <h4>{flavor.name}</h4>
+                <p>{flavor.description}</p>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : (
         <>
@@ -47,8 +82,12 @@ const hours =
 
 <style>
   main {
-    padding: 2rem;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 48rem;
+    padding: 2rem 1.25rem;
     text-align: center;
+    overflow-wrap: anywhere;
   }
 
   h1 {
@@ -77,5 +116,81 @@ const hours =
 
   a {
     color: inherit;
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  .day {
+    margin-bottom: 0;
+    font-size: 1.75rem;
+  }
+
+  .day + p {
+    margin-top: 0.25rem;
+  }
+
+  .host {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .host img {
+    width: auto;
+    height: 4rem;
+  }
+
+  .description,
+  .menu p {
+    white-space: pre-line;
+  }
+
+  dl {
+    margin: 2rem 0;
+  }
+
+  dt {
+    font-size: 0.9rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0.25rem 0 1rem;
+  }
+
+  h3 {
+    margin: 3rem 0 1.5rem;
+    font-size: 1.75rem;
+    font-weight: 400;
+  }
+
+  .menu {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .menu li {
+    width: min(100%, 20rem);
+  }
+
+  .menu img {
+    display: block;
+    height: auto;
+    border-radius: 0.75rem;
+  }
+
+  h4 {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 1.25rem;
+    font-weight: 400;
   }
 </style>

@@ -31,6 +31,7 @@ const states = [
             {
               name: "Original",
               description: "Butter and salt.",
+              photoAlt: "A golden salt bread with flaky salt on top.",
               photo: { url: "https://cdn.sanity.io/images/1r66ed8s/production/original-1200x900.jpg" },
             },
           ],

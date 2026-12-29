@@ -1,6 +1,6 @@
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
-import { popUp, siteSettings } from "./schema";
+import { flavor, host, popUp, siteSettings } from "./schema";
 
 const settingsActions = new Set(["publish", "discardChanges", "restore"]);
 
@@ -15,6 +15,8 @@ export default defineConfig({
           .title("Content")
           .items([
             S.documentTypeListItem(popUp.name).title("Pop-ups"),
+            S.documentTypeListItem(flavor.name).title("Flavors"),
+            S.documentTypeListItem(host.name).title("Hosts"),
             S.listItem()
               .title("Site settings")
               .id(siteSettings.name)
@@ -22,7 +24,7 @@ export default defineConfig({
           ]),
     }),
   ],
-  schema: { types: [popUp, siteSettings] },
+  schema: { types: [popUp, flavor, host, siteSettings] },
   document: {
     actions: (actions, { schemaType }) =>
       schemaType === siteSettings.name
