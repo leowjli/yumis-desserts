@@ -11,11 +11,13 @@ You need the Node version in `.node-version`.
 3. Check types, build into `dist/`, and run the tests with `npm run build`.
 4. Serve the built `dist/` the way Cloudflare does, security headers included, with `npm run preview`. Run `npm run build` first.
 
-The build reads the published Pop-ups and site settings from Sanity, so it needs a network connection. If a Pop-up is missing something, the build stops with a message that says what to fix.
+The build reads the published Pop-ups, Flavors, Hosts, and site settings from Sanity, so it needs a network connection. If something is missing or wrong, the build stops with a message that says what to fix.
 
 ## Work on the Studio
 
-Pop-ups and site settings are edited at https://yumis-desserts.sanity.studio. Its code is in `studio/`, a separate package that the site build does not install.
+Pop-ups, Flavors, Hosts, and site settings are edited at https://yumis-desserts.sanity.studio. Its code is in `studio/`, a separate package that the site build does not install.
+
+`src/content-rules.ts` lists the required fields, the time order, and the allowed links. The Studio checks these rules before it publishes, and the build checks them again. When you change them, also deploy the Studio.
 
 1. Go to `studio/` and install its dependencies with `npm install`.
 2. Sign in to Sanity through the browser with `npx sanity login`.
