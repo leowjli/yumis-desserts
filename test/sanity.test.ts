@@ -31,19 +31,34 @@ describe("text pages", () => {
 
   it.each([null, [], blank])("fail the build when published with the text %j", (body) => {
     expect(() => parse({ refundPolicy: { body } })).toThrow(
-      "Refund Policy has no text. Open Refund Policy in Sanity, write the text, then publish.",
+      "Text is missing. Open Refund Policy in Sanity, fix that, then publish.",
     );
-    expect(() => parse({ about: { body } })).toThrow("About has no text.");
+    expect(() => parse({ about: { body } })).toThrow("Text is missing. Open About in Sanity");
   });
 
   it.each([
-    [null, "FAQ has no questions."],
-    [[], "FAQ has no questions."],
-    [[{ question: "Do you ship?", answer: text }, { question: " ", answer: text }], "Question 2 in the FAQ is blank."],
-    [[{ question: "Do you ship?", answer: blank }], 'The FAQ question "Do you ship?" has no answer.'],
+    [null, "Questions is missing. Open FAQ in Sanity"],
+    [[], "Questions is missing."],
+    [[{ question: "Do you ship?", answer: text }, { question: " ", answer: text }], "Question 2: Question is missing."],
+    [[{ question: "Do you ship?", answer: blank }], "Question 1: Answer is missing."],
   ])("fail the build when the FAQ is published with %j", (questions, message) => {
     expect(() => parse({ faq: { questions } })).toThrow(message);
   });
+});
+
+describe("a link in the text", () => {
+  const linked = (href: string) => [{ ...text[0], markDefs: [{ _type: "link", _key: "link", href }] }];
+
+  it.each(["javascript:alert(1)", "http://example.com", "//example.com", "refunds"])(
+    "fails the build when it is %j",
+    (href) => {
+      const message = "Link must start with https://, mailto: or /, and have no spaces.";
+      expect(() => parse({ terms: { body: linked(href) } })).toThrow(`${message} Open Terms in Sanity`);
+      expect(() => parse({ faq: { questions: [{ question: "Why?", answer: linked(href) }] } })).toThrow(
+        `Question 1: ${message}`,
+      );
+    },
+  );
 });
 
 describe("the contact email", () => {
@@ -60,7 +75,7 @@ describe("the contact email", () => {
     "fails the build when it is %j",
     (contactEmail) => {
       expect(() => parse({ siteSettings: { instagramUrl, contactEmail } })).toThrow(
-        "Site settings needs a contact email like name@example.com.",
+        "Contact email must be an email address like name@example.com. Open Site settings in Sanity",
       );
     },
   );

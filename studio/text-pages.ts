@@ -1,5 +1,13 @@
-import { defineArrayMember, defineField, defineType } from "sanity";
-import { about, faqPage, hasText, isAllowedLink, policyPages, type RichText } from "../src/text-pages";
+import { defineArrayMember, defineField, defineType, type CustomValidator } from "sanity";
+import { fieldError, type DocumentType } from "../src/content-rules";
+import { about, faqPage, policyPages } from "../src/text-pages";
+import { contentRule } from "./schema";
+
+/** Like contentRule, for a field of an object inside a document. */
+const nestedRule =
+  (type: DocumentType, field: string): CustomValidator<unknown> =>
+  (_value, { parent }) =>
+    fieldError(type, field, (parent ?? {}) as Record<string, unknown>) ?? true;
 
 export const richText = defineType({
   name: "richText",
@@ -34,12 +42,7 @@ export const richText = defineType({
                 type: "string",
                 description:
                   "A web address (https://www.instagram.com/yumisdesserts), an email address (mailto:name@example.com) or a page on this site (/refunds).",
-                validation: (rule) =>
-                  rule.custom(
-                    (href) =>
-                      isAllowedLink(href ?? "") ||
-                      "Start the link with https:// for a website, mailto: for an email address, or / for a page on this site, and leave out spaces.",
-                  ),
+                validation: (rule) => rule.custom(nestedRule("link", "href")),
               }),
             ],
           },
@@ -47,8 +50,6 @@ export const richText = defineType({
       },
     }),
   ],
-  validation: (rule) =>
-    rule.custom((body) => hasText(body as RichText | undefined) || "Write some text here before you publish."),
 });
 
 function textDocument({ id, title }: { id: string; title: string }) {
@@ -56,7 +57,14 @@ function textDocument({ id, title }: { id: string; title: string }) {
     name: id,
     title,
     type: "document",
-    fields: [defineField({ name: "body", title: "Text", type: richText.name })],
+    fields: [
+      defineField({
+        name: "body",
+        title: "Text",
+        type: richText.name,
+        validation: (rule) => rule.custom(contentRule("textPage", "body")),
+      }),
+    ],
     preview: { prepare: () => ({ title }) },
   });
 }
@@ -81,14 +89,19 @@ const faq = defineType({
               name: "question",
               title: "Question",
               type: "string",
-              validation: (rule) => rule.required().error("Write the question."),
+              validation: (rule) => rule.custom(nestedRule("faqEntry", "question")),
             }),
-            defineField({ name: "answer", title: "Answer", type: richText.name }),
+            defineField({
+              name: "answer",
+              title: "Answer",
+              type: richText.name,
+              validation: (rule) => rule.custom(nestedRule("faqEntry", "answer")),
+            }),
           ],
           preview: { select: { title: "question" } },
         }),
       ],
-      validation: (rule) => rule.required().min(1).error("Add at least one question and its answer."),
+      validation: (rule) => rule.custom(contentRule("faq", "questions")),
     }),
   ],
   preview: { prepare: () => ({ title: faqPage.title }) },

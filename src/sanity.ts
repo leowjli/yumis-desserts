@@ -1,6 +1,6 @@
 import { documentErrors } from "./content-rules";
 import { timeZone, type Flavor, type Host, type PopUp } from "./pop-ups";
-import { about, faqPage, hasText, policyPages, type RichText } from "./text-pages";
+import { about, faqPage, policyPages, type RichText } from "./text-pages";
 
 export interface SiteContent {
   popUps: PopUp[];
@@ -84,15 +84,7 @@ export function parseSiteContent(result: unknown): SiteContent {
     siteSettings: { instagramUrl?: string | null; contactEmail?: string | null } | null;
     faq?: UncheckedFaq;
   } & { [id in (typeof about | (typeof policyPages)[number])["id"]]?: UncheckedText };
-  const settingsErrors = siteSettings ? documentErrors("siteSettings", siteSettings) : [];
-  if (settingsErrors.length) {
-    throw new Error(`${settingsErrors.join(" ")} Open Site settings in Sanity, fix that, then publish.`);
-  }
-  if (siteSettings?.contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(siteSettings.contactEmail)) {
-    throw new Error(
-      "Site settings needs a contact email like name@example.com. Open Site settings in Sanity, fix the contact email, then publish.",
-    );
-  }
+  if (siteSettings) failOn("Site settings", documentErrors("siteSettings", siteSettings));
   return {
     popUps: popUps.map(parsePopUp),
     instagramUrl: siteSettings?.instagramUrl ?? undefined,
@@ -103,32 +95,33 @@ export function parseSiteContent(result: unknown): SiteContent {
   };
 }
 
+function failOn(page: string, errors: string[]): void {
+  if (errors.length) throw new Error(`${errors.join(" ")} Open ${page} in Sanity, fix that, then publish.`);
+}
+
+function linkErrors(text: RichText | null | undefined): string[] {
+  const marks = (text ?? []).flatMap(({ markDefs }) => markDefs ?? []);
+  return marks.filter(({ _type }) => _type === "link").flatMap((link) => documentErrors("link", link));
+}
+
 function parseText(title: string, document: UncheckedText | undefined): RichText | undefined {
   if (!document) return undefined;
-  if (!hasText(document.body)) {
-    throw new Error(`${title} has no text. Open ${title} in Sanity, write the text, then publish.`);
-  }
-  return document.body;
+  failOn(title, [...documentErrors("textPage", document), ...linkErrors(document.body)]);
+  return document.body as RichText;
 }
 
 function parseFaq(document: UncheckedFaq | undefined): SiteContent["faq"] {
   if (!document) return undefined;
-  if (!document.questions?.length) {
-    throw new Error("FAQ has no questions. Open FAQ in Sanity, add a question and its answer, then publish.");
-  }
-  return document.questions.map(({ question, answer }, index) => {
-    if (!question?.trim()) {
-      throw new Error(
-        `Question ${index + 1} in the FAQ is blank. Open FAQ in Sanity, write the question, then publish.`,
-      );
-    }
-    if (!hasText(answer)) {
-      throw new Error(
-        `The FAQ question "${question}" has no answer. Open FAQ in Sanity, write the answer, then publish.`,
-      );
-    }
-    return { question, answer };
-  });
+  const entries = document.questions ?? [];
+  failOn(faqPage.title, [
+    ...documentErrors("faq", document),
+    ...entries.flatMap((entry, index) =>
+      [...documentErrors("faqEntry", entry), ...linkErrors(entry.answer)].map(
+        (error) => `Question ${index + 1}: ${error}`,
+      ),
+    ),
+  ]);
+  return entries as SiteContent["faq"];
 }
 
 function popUpErrors(document: Unchecked<PopUpDocument>): string[] {

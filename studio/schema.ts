@@ -11,7 +11,7 @@ const times = Array.from({ length: 72 }, (_, i) => {
   };
 });
 
-const contentRule =
+export const contentRule =
   (type: DocumentType, field: string): CustomValidator<unknown> =>
   (_value, { document }) =>
     fieldError(type, field, document ?? {}) ?? true;
@@ -209,7 +209,7 @@ export const siteSettings = defineType({
       title: "Contact email",
       description: "Shown at the bottom of every page, for restaurants that want to host a Pop-up.",
       type: "string",
-      validation: (rule) => rule.required().email(),
+      validation: (rule) => rule.required().custom(contentRule("siteSettings", "contactEmail")),
     }),
   ],
   preview: { prepare: () => ({ title: "Site settings" }) },
