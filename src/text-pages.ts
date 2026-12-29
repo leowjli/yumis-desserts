@@ -8,8 +8,6 @@ export const policyPages = [
   { id: "refundPolicy", title: "Refund Policy", path: "/refunds" },
 ] as const;
 
-export const accessibilityPage = { id: "accessibility", title: "Accessibility", path: "/accessibility" } as const;
-
 export type RichText = {
   _type: string;
   style?: string;

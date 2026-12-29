@@ -1,6 +1,6 @@
 ---
 import type { SiteContent } from "../sanity";
-import { accessibilityPage, faqPage, policyPages } from "../text-pages";
+import { faqPage, policyPages } from "../text-pages";
 
 type Props = Pick<SiteContent, "instagramUrl" | "contactEmail">;
 
@@ -17,7 +17,7 @@ const { instagramUrl, contactEmail } = Astro.props;
   }
   <nav aria-label="Footer">
     {instagramUrl && <a href={instagramUrl}>Instagram</a>}
-    {[faqPage, ...policyPages, accessibilityPage].map(({ title, path }) => <a href={path}>{title}</a>)}
+    {[faqPage, ...policyPages].map(({ title, path }) => <a href={path}>{title}</a>)}
   </nav>
 </footer>
 

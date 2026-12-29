@@ -1,6 +1,6 @@
 import { documentErrors } from "./content-rules";
 import { timeZone, type Flavor, type Host, type PopUp } from "./pop-ups";
-import { about, accessibilityPage, faqPage, policyPages, type RichText } from "./text-pages";
+import { about, faqPage, policyPages, type RichText } from "./text-pages";
 
 export interface SiteContent {
   popUps: PopUp[];
@@ -8,7 +8,6 @@ export interface SiteContent {
   contactEmail?: string;
   about?: RichText;
   faq?: { question: string; answer: RichText }[];
-  accessibility?: RichText;
   policies: { title: string; path: string; body?: RichText }[];
 }
 
@@ -22,7 +21,7 @@ const query = `{
   },
   "siteSettings": *[_id == "siteSettings"][0]{ instagramUrl, contactEmail },
   "${faqPage.id}": *[_id == "${faqPage.id}"][0]{ questions[]{ question, answer } },
-  ${[about, ...policyPages, accessibilityPage].map(({ id }) => `"${id}": *[_id == "${id}"][0]{ body }`).join(",\n  ")}
+  ${[about, ...policyPages].map(({ id }) => `"${id}": *[_id == "${id}"][0]{ body }`).join(",\n  ")}
 }`;
 
 export async function fetchSiteContent(): Promise<SiteContent> {
@@ -84,7 +83,7 @@ export function parseSiteContent(result: unknown): SiteContent {
     popUps: Unchecked<PopUpDocument>[];
     siteSettings: { instagramUrl?: string | null; contactEmail?: string | null } | null;
     faq?: UncheckedFaq;
-  } & { [id in (typeof about | typeof accessibilityPage | (typeof policyPages)[number])["id"]]?: UncheckedText };
+  } & { [id in (typeof about | (typeof policyPages)[number])["id"]]?: UncheckedText };
   if (siteSettings) failOn("Site settings", documentErrors("siteSettings", siteSettings));
   return {
     popUps: popUps.map(parsePopUp),
@@ -92,7 +91,6 @@ export function parseSiteContent(result: unknown): SiteContent {
     contactEmail: siteSettings?.contactEmail ?? undefined,
     about: parseText(about.title, texts.about),
     faq: parseFaq(faq),
-    accessibility: parseText(accessibilityPage.title, texts.accessibility),
     policies: policyPages.map(({ id, title, path }) => ({ title, path, body: parseText(title, texts[id]) })),
   };
 }
