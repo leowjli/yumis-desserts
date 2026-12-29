@@ -1,9 +1,15 @@
 import { documentErrors } from "./content-rules";
 import { timeZone, type Flavor, type Host, type PopUp } from "./pop-ups";
+import { about, faqPage, hasText, policyPages, type RichText } from "./text-pages";
 
+/** Text is undefined until Yumi first publishes it. */
 export interface SiteContent {
   popUps: PopUp[];
   instagramUrl?: string;
+  contactEmail?: string;
+  about?: RichText;
+  faq?: { question: string; answer: RichText }[];
+  policies: { title: string; path: string; body?: RichText }[];
 }
 
 // Field names match the Studio's, so that the same content rules read both.
@@ -14,7 +20,9 @@ const query = `{
     "host": host->{ name, url, "logo": logo.asset->{ url } },
     "menu": menu[]->{ name, description, photoAlt, "photo": photo.asset->{ url } }
   },
-  "siteSettings": *[_id == "siteSettings"][0]{ instagramUrl }
+  "siteSettings": *[_id == "siteSettings"][0]{ instagramUrl, contactEmail },
+  "${faqPage.id}": *[_id == "${faqPage.id}"][0]{ questions[]{ question, answer } },
+  ${[about, ...policyPages].map(({ id }) => `"${id}": *[_id == "${id}"][0]{ body }`).join(",\n  ")}
 }`;
 
 export async function fetchSiteContent(): Promise<SiteContent> {
@@ -68,19 +76,60 @@ interface PopUpDocument {
   menu: (FlavorDocument | null)[];
 }
 
+type UncheckedText = { body?: RichText | null } | null;
+type UncheckedFaq = { questions?: { question?: string | null; answer?: RichText | null }[] | null } | null;
+
 export function parseSiteContent(result: unknown): SiteContent {
-  const { popUps, siteSettings } = result as {
+  const { popUps, siteSettings, faq, ...texts } = result as {
     popUps: Unchecked<PopUpDocument>[];
-    siteSettings: { instagramUrl?: string | null } | null;
-  };
+    siteSettings: { instagramUrl?: string | null; contactEmail?: string | null } | null;
+    faq?: UncheckedFaq;
+  } & { [id in (typeof about | (typeof policyPages)[number])["id"]]?: UncheckedText };
   const settingsErrors = siteSettings ? documentErrors("siteSettings", siteSettings) : [];
   if (settingsErrors.length) {
     throw new Error(`${settingsErrors.join(" ")} Open Site settings in Sanity, fix that, then publish.`);
   }
+  if (siteSettings?.contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(siteSettings.contactEmail)) {
+    throw new Error(
+      "Site settings needs a contact email like name@example.com. Open Site settings in Sanity, fix the contact email, then publish.",
+    );
+  }
   return {
     popUps: popUps.map(parsePopUp),
     instagramUrl: siteSettings?.instagramUrl ?? undefined,
+    contactEmail: siteSettings?.contactEmail ?? undefined,
+    about: parseText(about.title, texts.about),
+    faq: parseFaq(faq),
+    policies: policyPages.map(({ id, title, path }) => ({ title, path, body: parseText(title, texts[id]) })),
   };
+}
+
+function parseText(title: string, document: UncheckedText | undefined): RichText | undefined {
+  if (!document) return undefined;
+  if (!hasText(document.body)) {
+    throw new Error(`${title} has no text. Open ${title} in Sanity, write the text, then publish.`);
+  }
+  return document.body;
+}
+
+function parseFaq(document: UncheckedFaq | undefined): SiteContent["faq"] {
+  if (!document) return undefined;
+  if (!document.questions?.length) {
+    throw new Error("FAQ has no questions. Open FAQ in Sanity, add a question and its answer, then publish.");
+  }
+  return document.questions.map(({ question, answer }, index) => {
+    if (!question?.trim()) {
+      throw new Error(
+        `Question ${index + 1} in the FAQ is blank. Open FAQ in Sanity, write the question, then publish.`,
+      );
+    }
+    if (!hasText(answer)) {
+      throw new Error(
+        `The FAQ question "${question}" has no answer. Open FAQ in Sanity, write the answer, then publish.`,
+      );
+    }
+    return { question, answer };
+  });
 }
 
 function popUpErrors(document: Unchecked<PopUpDocument>): string[] {
