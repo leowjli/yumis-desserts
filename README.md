@@ -10,6 +10,7 @@ You need the Node version in `.node-version`.
 2. Start a local site that reloads as you edit with `npm run dev`.
 3. Check types, build into `dist/`, and run the tests with `npm run build`.
 4. Serve the built `dist/` the way Cloudflare does, security headers included, with `npm run preview`. Run `npm run build` first.
+5. Check every page against the WCAG 2.2 A and AA rules with `npm run accessibility`. It builds the site from sample content instead of Sanity, then loads each page in a headless Chromium at 1280 and 320 pixels wide. Any failure names the page, the rule and the element. The first time, install the browser with `npx playwright install --only-shell chromium`.
 
 The build reads the published Pop-ups, Flavors, Hosts, and site settings from Sanity, so it needs a network connection. If something is missing or wrong, the build stops with a message that says what to fix.
 
@@ -28,7 +29,7 @@ To install, sign in, deploy, and sign out in one step, run `npm run deploy:studi
 
 ## How deploys work
 
-Cloudflare Workers Builds is connected to this repository. Cloudflare builds and deploys the site on every push to `main`, when something is published in Sanity, and once a day at 10:00 UTC (3am Pacific in summer, 2am in winter). Cloudflare also builds each pull request and gives it a preview link. GitHub Actions runs `npm run build` and builds the Studio on every pull request.
+Cloudflare Workers Builds is connected to this repository. Cloudflare builds and deploys the site on every push to `main`, when something is published in Sanity, and once a day at 10:00 UTC (3am Pacific in summer, 2am in winter). Cloudflare also builds each pull request and gives it a preview link. GitHub Actions runs `npm run build`, builds the Studio and runs `npm run accessibility` on every pull request.
 
 Cloudflare keeps its own build token inside Cloudflare. No Cloudflare API token is stored in GitHub or in this repository. To run a Wrangler command that needs your Cloudflare account, sign in through the browser with `npx wrangler login` first.
 
