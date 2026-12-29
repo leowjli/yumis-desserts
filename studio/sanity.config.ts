@@ -1,8 +1,11 @@
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { flavor, host, popUp, siteSettings } from "./schema";
+import { richText, textDocuments } from "./text-pages";
 
-const settingsActions = new Set(["publish", "discardChanges", "restore"]);
+const singletons = [...textDocuments, siteSettings];
+const singletonNames = new Set<string>(singletons.map(({ name }) => name));
+const singletonActions = new Set(["publish", "discardChanges", "restore"]);
 
 export default defineConfig({
   title: "Yumi's Desserts",
@@ -17,20 +20,22 @@ export default defineConfig({
             S.documentTypeListItem(popUp.name).title("Pop-ups"),
             S.documentTypeListItem(flavor.name).title("Flavors"),
             S.documentTypeListItem(host.name).title("Hosts"),
-            S.listItem()
-              .title("Site settings")
-              .id(siteSettings.name)
-              .child(S.document().schemaType(siteSettings.name).documentId(siteSettings.name)),
+            ...singletons.map(({ name, title = name }) =>
+              S.listItem()
+                .title(title)
+                .id(name)
+                .child(S.document().schemaType(name).documentId(name)),
+            ),
           ]),
     }),
   ],
-  schema: { types: [popUp, flavor, host, siteSettings] },
+  schema: { types: [popUp, flavor, host, richText, ...singletons] },
   document: {
     actions: (actions, { schemaType }) =>
-      schemaType === siteSettings.name
-        ? actions.filter(({ action }) => action && settingsActions.has(action))
+      singletonNames.has(schemaType)
+        ? actions.filter(({ action }) => action && singletonActions.has(action))
         : actions,
     newDocumentOptions: (options) =>
-      options.filter(({ templateId }) => templateId !== siteSettings.name),
+      options.filter(({ templateId }) => !singletonNames.has(templateId)),
   },
 });

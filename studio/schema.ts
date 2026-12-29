@@ -204,6 +204,13 @@ export const siteSettings = defineType({
       type: "url",
       validation: (rule) => rule.custom(contentRule("siteSettings", "instagramUrl")),
     }),
+    defineField({
+      name: "contactEmail",
+      title: "Contact email",
+      description: "Shown at the bottom of every page, for restaurants that want to host a Pop-up.",
+      type: "string",
+      validation: (rule) => rule.required().email(),
+    }),
   ],
   preview: { prepare: () => ({ title: "Site settings" }) },
 });
