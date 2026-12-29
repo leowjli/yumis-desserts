@@ -3,6 +3,10 @@ import react from "@astrojs/react";
 
 export default defineConfig({
   integrations: [react()],
+  build: {
+    // Cloudflare serves faq.html at /faq, but redirects /faq to /faq/ for faq/index.html.
+    format: "file",
+  },
   markdown: {
     syntaxHighlight: false,
   },

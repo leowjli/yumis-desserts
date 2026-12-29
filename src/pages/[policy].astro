@@ -1,0 +1,19 @@
+---
+import RichText from "../components/RichText.astro";
+import TextPage from "../layouts/TextPage.astro";
+import { fetchSiteContent } from "../sanity";
+
+export async function getStaticPaths() {
+  const content = await fetchSiteContent();
+  return content.policies.map((policy) => ({
+    params: { policy: policy.path.slice(1) },
+    props: { policy, content },
+  }));
+}
+
+const { policy, content } = Astro.props;
+---
+
+<TextPage title={policy.title} content={content}>
+  {policy.body ? <RichText text={policy.body} /> : <p>Our {policy.title} page is coming soon.</p>}
+</TextPage>

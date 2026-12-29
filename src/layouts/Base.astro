@@ -1,12 +1,16 @@
 ---
+import Footer from "../components/Footer.astro";
+import type { SiteContent } from "../sanity";
+
 interface Props {
   title: string;
   description: string;
   /** A 1200 by 630 picture for link previews. */
   image?: { url: string; alt: string };
+  content: SiteContent;
 }
 
-const { title, description, image } = Astro.props;
+const { title, description, image, content } = Astro.props;
 ---
 
 <!doctype html>
@@ -34,6 +38,7 @@ const { title, description, image } = Astro.props;
   </head>
   <body>
     <slot />
+    <Footer instagramUrl={content.instagramUrl} contactEmail={content.contactEmail} />
     <script
       is:inline
       type="module"
@@ -47,6 +52,7 @@ const { title, description, image } = Astro.props;
     margin: 0;
     min-height: 100vh;
     display: grid;
+    grid-template: 1fr auto / 100%;
     place-items: center;
     background: #fbf6ee;
     color: #3b2a1e;
