@@ -37,6 +37,8 @@ To install, sign in, deploy, and sign out in one step, run `npm run deploy:studi
 
 Cloudflare Workers Builds is connected to this repository. Cloudflare builds and deploys the site on every push to `main`, when something is published in Sanity, and once a day at 10:00 UTC (3am Pacific in summer, 2am in winter). Cloudflare also builds each pull request and gives it a preview link. GitHub Actions runs `npm run build`, builds the Studio and runs `npm run accessibility` on every pull request.
 
+The Worker's code only runs when an address matches no file, which means a 404, and for the daily rebuild. Workers Logs keeps each of those runs, with the address asked for and any error, for 3 days: in Cloudflare, open **Workers & Pages** > **yumis-desserts** > **Observability** > **Logs**. Most 404s are bots trying addresses such as `/wp-login.php`, which is normal.
+
 Cloudflare keeps its own build token inside Cloudflare. No Cloudflare API token is stored in GitHub or in this repository. To run a Wrangler command that needs your Cloudflare account, sign in through the browser with `npx wrangler login` first.
 
 ## Set up the rebuilds

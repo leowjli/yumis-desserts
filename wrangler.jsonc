@@ -11,5 +11,10 @@
     // Daily rebuild at 3am Pacific in summer, 2am in winter.
     "crons": ["0 10 * * *"]
   },
-  "previews": {}
+  "previews": {},
+  // Workers Logs: keeps 3 days of the Worker's requests (every 404) and daily rebuild runs,
+  // with any error, under Observability > Logs in the Cloudflare dashboard.
+  "observability": {
+    "enabled": true
+  }
 }
