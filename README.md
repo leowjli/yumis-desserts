@@ -46,4 +46,8 @@ The Sanity and daily rebuilds each use their own Cloudflare deploy hook. A deplo
 In Cloudflare, go to **Workers & Pages** > **yumis-desserts** > **Settings** > **Builds** > **Deploy Hooks** and create two hooks for the `main` branch, named "Sanity publish" and "Daily rebuild".
 
 - **Sanity publish:** put this URL only in a Sanity webhook. In the project's **API** settings at https://www.sanity.io/manage, create a webhook with the dataset `production`, the method POST, and the triggers create, update and delete. Leave drafts off and the filter empty.
-- **Daily rebuild:** put this URL only in the Worker secret `DEPLOY_HOOK_URL`. In **Settings** > **Variables and Secrets**, add a secret with that name and paste the URL as its value. The Worker in `worker/index.ts` calls it, and the schedule is in `wrangler.jsonc`.
+- **Daily rebuild:** put this URL only in the Worker secret `DEPLOY_HOOK_URL`. Settings has two lists called "Variables and secrets", and only one of them reaches the Worker:
+  - **Use** the **Variables and Secrets** section of **Settings** itself. Click **Add**, choose the type **Secret** (not Text, which the next deploy erases), name it `DEPLOY_HOOK_URL`, paste the URL as its value, and click **Deploy**.
+  - **Don't use** the "Variables and secrets" list inside **Settings** > **Builds**, next to Deploy Hooks. Only the build can read that list, so the daily rebuild never sees the URL, and every build step and package can.
+
+  To check, run `npx wrangler secret list`: it should list `DEPLOY_HOOK_URL`. The Worker in `worker/index.ts` calls the hook, and the schedule is in `wrangler.jsonc`. After the next run at 10:00 UTC, the "Daily rebuild" hook shows a "Last triggered" time instead of "Never".
